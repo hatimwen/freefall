@@ -26,6 +26,9 @@ public enum InterfaceLanguage: String, CaseIterable, Sendable {
     }
 
     private static let chineseStrings: [String: String] = [
+        "Restart Freefall": "重启 Freefall",
+        "Already enabled? Restart Freefall. If access is still missing, remove the old entry in System Settings and add this copy again.": "已开启却未生效？请重启 Freefall。若仍未生效，请在系统设置中移除旧条目，再添加当前应用。",
+        "Show in Finder": "在访达中显示",
         "Import from CC Switch": "从 CC Switch 导入",
         "Current Codex provider": "当前选中的 Codex 服务商",
         "Imported. Check the URL before saving.": "已导入，请核对地址后保存。",

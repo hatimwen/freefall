@@ -55,7 +55,11 @@ struct CCSwitchImportTests {
         try select("b")
         let selected = try CCSwitchImport.read(command)
         #expect(selected.key == "second")
-        #expect(selected.api.model == "vision")
+        #expect(selected.api.model == "gpt-6.1-terra")
+        #expect(selected.providerModel == "vision")
+        let choices = CustomAPI.modelChoices(imported: selected.providerModel, saved: "vision")
+        #expect(choices.first == selected.api.model)
+        #expect(choices.filter { $0 == "vision" }.count == 1)
         try select("c")
         #expect(throws: CCSwitchImport.Failure.noKey) { try CCSwitchImport.read(command) }
         try select("missing")

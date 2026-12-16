@@ -65,7 +65,7 @@ TEST_FEED_ENV = "FREEFALL_UPDATE_TEST_FEED"
 TEST_KEYS_ENV = "FREEFALL_UPDATE_TEST_KEYS"
 
 SEMVER = re.compile(r"(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})")
-TAG = re.compile(r"v" + SEMVER.pattern)
+TAG = re.compile(r"v" + SEMVER.pattern + r"(?:-hatimwen)?")
 ASSET_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 SHA256_HEX = re.compile(r"[0-9a-f]{64}")
 TOP_KEYS = {"schema", "version", "tag", "published", "notes_url", "assets"}
@@ -329,7 +329,11 @@ def parse_manifest(raw: bytes) -> Manifest:
     if data["schema"] != 1 or isinstance(data["schema"], bool):
         raise UpdateError(f"{bad} (schema {data['schema']!r}, this build reads 1).")
     version, tag = data["version"], data["tag"]
-    if not isinstance(version, str) or not SEMVER.fullmatch(version) or tag != f"v{version}":
+    if (
+        not isinstance(version, str)
+        or not SEMVER.fullmatch(version)
+        or tag not in (f"v{version}", f"v{version}-hatimwen")
+    ):
         raise UpdateError(f"{bad} (version {version!r}, tag {tag!r}).")
     for k in ("published", "notes_url"):
         if not isinstance(data[k], str):

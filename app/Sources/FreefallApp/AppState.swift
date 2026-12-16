@@ -1199,18 +1199,24 @@ final class PermissionsModel: ObservableObject {
     // Microphone state lives in MicrophonePermission (FreefallClient/Audio.swift).
     private var timer: Timer?
 
+    deinit { timer?.invalidate() }
+
     func poll() {
         stopPolling()
         refresh()
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
+        let next = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
+        RunLoop.main.add(next, forMode: .common)
+        timer = next
     }
     func stopPolling() {
         timer?.invalidate()
         timer = nil
     }
     func refresh() {
-        screen = CGPreflightScreenCaptureAccess()
-        accessibility = AXIsProcessTrusted()
+        let canCapture = CGPreflightScreenCaptureAccess()
+        let trusted = AXIsProcessTrusted()
+        if screen != canCapture { screen = canCapture }
+        if accessibility != trusted { accessibility = trusted }
     }
     /// Accessibility, Screen Recording and Microphone are all allowed (no prompt).
     static var allGranted: Bool {

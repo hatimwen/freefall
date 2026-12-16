@@ -10,6 +10,7 @@ struct CustomAPIForm: View {
     @ViewState private var key = KeychainDraft()
     @ViewState private var importing = false
     @ViewState private var importError: String?
+    @ViewState private var providerModel: String?
     @ViewState private var importedURL: String?
     @Binding private var dirty: Bool
 
@@ -49,12 +50,12 @@ struct CustomAPIForm: View {
                 }
                 GridRow {
                     Text(tr("Model"))
-                    HStack {
+                    if isStatic {
                         field(tr("Vision model ID"), text: $draft.model)
-                        if draft.model != CustomAPI.defaultModel {
-                            Button("GPT-6.1 Terra") { draft.model = CustomAPI.defaultModel }
-                                .buttonStyle(.borderless).fixedSize()
-                        }
+                    } else {
+                        ModelComboBox(text: $draft.model, choices: CustomAPI.modelChoices(
+                            imported: providerModel, saved: state.customAPI.model))
+                            .frame(maxWidth: .infinity, minHeight: 24)
                     }
                 }
                 GridRow {
@@ -95,6 +96,7 @@ struct CustomAPIForm: View {
             if let importedURL, url != importedURL {
                 key = KeychainDraft()
                 self.importedURL = nil
+                providerModel = nil
             }
         }
         .onChange(of: changed) { _, value in dirty = value }
@@ -116,6 +118,7 @@ struct CustomAPIForm: View {
             do {
                 let result = try await Task.detached { try CCSwitchImport.current() }.value
                 draft = result.api
+                providerModel = result.providerModel
                 key = KeychainDraft()
                 key.value = result.key
                 importedURL = result.api.baseURL

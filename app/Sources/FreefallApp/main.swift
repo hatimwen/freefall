@@ -1,3 +1,4 @@
+import AVFoundation
 import AppKit
 import Carbon
 import Combine
@@ -299,19 +300,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     func show(_ name: String) {
+        let screen = NSApp.keyWindow?.screen
+            ?? NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) })
+            ?? NSScreen.main
         popover.performClose(nil)
-        if let w = windows[name] {
-            w.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            return
+        if name == "settings" { commandPanel?.orderOut(nil) }
+        let w: NSWindow
+        if let existing = windows[name] {
+            w = existing
+        } else {
+            w = AppWindows.make(name, state: state) { [weak self] in
+                self?.windows[name]?.close()
+                if name != "disclosure" { self?.state.connect() }  // accepting connects by itself
+            }
+            w.isReleasedWhenClosed = false
+            w.center()
+            windows[name] = w
         }
-        let w = AppWindows.make(name, state: state) { [weak self] in
-            self?.windows[name]?.close()
-            if name != "disclosure" { self?.state.connect() }  // accepting connects by itself
+        if name == "settings", let screen {
+            if w.isMiniaturized { w.deminiaturize(nil) }
+            w.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+            w.contentView?.layoutSubtreeIfNeeded()
+            w.setFrameOrigin(CommandBox.settingsOrigin(size: w.frame.size, visibleFrame: screen.visibleFrame))
         }
-        w.isReleasedWhenClosed = false
-        w.center()
-        windows[name] = w
         w.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -432,7 +443,11 @@ final class Hotkey {
 
 let argv = CommandLine.arguments
 let app = NSApplication.shared
-if let i = argv.firstIndex(of: "--render-onboarding"), i + 1 < argv.count {
+if argv.contains("--permission-status") {
+    // Run as the app itself, with no screen capture or permission prompts.
+    let permissions = PermissionsModel()
+    print("accessibility=\(permissions.accessibility) screen=\(permissions.screen) microphone=\(AVCaptureDevice.authorizationStatus(for: .audio) == .authorized)")
+} else if let i = argv.firstIndex(of: "--render-onboarding"), i + 1 < argv.count {
     exit(MainActor.assumeIsolated { OnboardingRender.run(to: argv[i + 1]) } ? 0 : 1)
 } else if let i = argv.firstIndex(of: "--shot"), i + 1 < argv.count {
     Shots.run(name: argv[i + 1], argv: argv)

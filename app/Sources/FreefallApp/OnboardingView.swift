@@ -407,7 +407,10 @@ struct OnboardingView: View {
                 }
             }
         }
-        if grantedCount < 3 {
+        if !axGranted || !screenGranted {
+            PermissionActions(state: state, permissions: perms, mic: mic)
+                .padding(.top, 10)
+        } else if grantedCount < 3 {
             Text(tr("Not now? Continue, and turn them on later in Settings > Privacy. If macOS asks to quit and reopen, setup comes back here."))
                 .font(.callout).foregroundStyle(OB.ink2).padding(.top, 12).fixedSize(horizontal: false, vertical: true)
         }

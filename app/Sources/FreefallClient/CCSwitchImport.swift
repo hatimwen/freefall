@@ -5,6 +5,7 @@ import FreefallCore
 /// login files. The API key travels only through a private pipe into the form.
 public struct CCSwitchImport: Sendable {
     public let api: CustomAPI
+    public let providerModel: String?
     public let key: String
 
     public enum Failure: Error {
@@ -35,7 +36,7 @@ public struct CCSwitchImport: Sendable {
         cfg = tomllib.loads(record['config'])
         provider = cfg['model_providers'][cfg['model_provider']]
         wire = provider.get('wire_api', 'responses')
-        api = dict(baseURL=provider['base_url'], model=cfg['model'], wire=wire)
+        api = dict(baseURL=provider['base_url'], model=cfg.get('model') or '', wire=wire)
     except (KeyError, TypeError, ValueError):
         sys.exit(4)
     json.dump(dict(api=api, key=key.strip()), sys.stdout)
@@ -74,9 +75,12 @@ public struct CCSwitchImport: Sendable {
     static func decode(_ data: Data) throws -> Self {
         struct Record: Decodable { let api: CustomAPI; let key: String }
         guard let record = try? JSONDecoder().decode(Record.self, from: data),
-              let api = record.api.normalized, !record.key.isEmpty,
+              !record.key.isEmpty,
               record.key.rangeOfCharacter(from: .whitespacesAndNewlines.union(.controlCharacters)) == nil
         else { throw Failure.invalid }
-        return Self(api: api, key: record.key)
+        var draft = record.api
+        draft.model = CustomAPI.defaultModel
+        guard let api = draft.normalized else { throw Failure.invalid }
+        return Self(api: api, providerModel: record.api.normalized?.model, key: record.key)
     }
 }

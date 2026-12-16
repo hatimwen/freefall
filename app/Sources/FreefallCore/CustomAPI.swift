@@ -9,6 +9,14 @@ public struct CustomAPI: Codable, Equatable, Sendable {
     }
 
     public static let defaultModel = "gpt-6.1-terra"
+    public static func modelChoices(imported: String?, saved: String?) -> [String] {
+        var choices = [defaultModel]
+        for item in [imported, saved, "gpt-6-astra", "gpt-6-luna", "gpt-5.6-terra"].compactMap({ $0 }) {
+            if !item.isEmpty && !choices.contains(item) { choices.append(item) }
+        }
+        return choices
+    }
+
     public static let name = "Custom API"
     public static let keyVariable = "FREEFALL_CUSTOM_API_KEY"
     public var baseURL: String

@@ -44,6 +44,12 @@ public enum CommandBox {
         return nil
     }
 
+    /// AppKit uses a bottom-left origin. Keep the title bar reachable even on a short display.
+    public static func settingsOrigin(size: CGSize, visibleFrame v: CGRect) -> CGPoint {
+        CGPoint(x: max(v.minX, (v.midX - size.width / 2).rounded()),
+                y: min(v.maxY - size.height, (v.midY - size.height / 2).rounded()))
+    }
+
     /// Window origin (bottom-left, AppKit screen coordinates) of the floating
     /// command box: centred, just under the menu bar of the screen's visible frame.
     public static func floatingOrigin(size: CGSize, visibleFrame v: CGRect, gap: CGFloat = 12) -> CGPoint {

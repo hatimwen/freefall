@@ -100,3 +100,11 @@ private let right = CGRect(x: 832, y: 950, width: 680, height: 32)
     #expect(!ShortcutRules.allowed(Shortcut(keyCode: 53, modifiers: [.control]), others: []))  // Esc
     #expect(!ShortcutRules.allowed(Shortcut("cmd+space")!, others: []))  // Spotlight
 }
+
+@Test func settingsCenterOnTheChosenDisplayAboveTheDock() {
+    let size = CGSize(width: 700, height: 550)
+    let second = CGRect(x: -1440, y: 80, width: 1440, height: 850)
+    #expect(CommandBox.settingsOrigin(size: size, visibleFrame: second) == CGPoint(x: -1070, y: 230))
+    let short = CGRect(x: 0, y: 0, width: 900, height: 500)
+    #expect(CommandBox.settingsOrigin(size: size, visibleFrame: short).y == -50)
+}

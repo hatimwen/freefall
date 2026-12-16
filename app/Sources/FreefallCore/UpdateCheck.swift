@@ -99,7 +99,7 @@ public enum UpdateCheck {
         case "no_build": return .noBuild(raw.message ?? "There is no build for this Mac.")
         case "error": return .failed(raw.error ?? unreadable, releases: releases)
         case "available", "downloaded":
-            guard let v = raw.version, let tag = raw.tag, let asset = raw.asset, tag == "v" + v,
+            guard let v = raw.version, let tag = raw.tag, let asset = raw.asset, tag == "v" + v || tag == "v" + v + "-hatimwen",
                   asset.size > 0, asset.sha256.count == 64 else { return .failed(unreadable, releases: releases) }
             guard isNewer(v, than: current) else {
                 return .failed("The update would not be newer than \(current), so it was refused.", releases: releases)

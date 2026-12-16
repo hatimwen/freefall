@@ -22,6 +22,7 @@ struct SettingsView: View {
 
     @ObservedObject var state: AppState
     @ViewState var pane: Pane? = .general
+    @StateObject var permissions = PermissionsModel()
     @StateObject var mic = MicrophonePermission()
     @StateObject var appNotes = AppNotesModel()
     @ViewState var noteApp = ""
@@ -290,10 +291,10 @@ struct SettingsView: View {
             memorySection
             appNotesSection
             Section(header: FormHeader(tr("Permissions"))) {
-                permissionRow(tr("Screen Recording"), CGPreflightScreenCaptureAccess()) {
+                permissionRow(tr("Screen Recording"), permissions.screen) {
                     PermissionsModel.open("Privacy_ScreenCapture")
                 }
-                permissionRow(tr("Accessibility"), AXIsProcessTrusted()) {
+                permissionRow(tr("Accessibility"), permissions.accessibility) {
                     PermissionsModel.open("Privacy_Accessibility")
                 }
                 permissionRow(tr("Microphone"), mic.status == .authorized,
@@ -301,13 +302,17 @@ struct SettingsView: View {
                     Task { await mic.resolve { PermissionsModel.open("Privacy_Microphone") } }
                 }
                 .disabled(mic.requesting)
-                .onAppear { mic.refresh() }
-                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                    mic.refresh()
-                }
+                PermissionActions(state: state, permissions: permissions, mic: mic)
             }
         }
+        .onAppear { permissions.poll(); mic.refresh() }
+        .onDisappear { permissions.stopPolling() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            permissions.refresh()
+            mic.refresh()
+        }
     }
+
 
     /// Running apps for the Private mode picker, keeping the saved one listed.
     static func appChoices(_ saved: String) -> [String] {
@@ -560,7 +565,7 @@ struct SettingsView: View {
                     DropMark(size: 36)
                     VStack(alignment: .leading) {
                         Text("Freefall").font(T.title)
-                        Text((InterfaceLanguage.isChinese ? "版本 \(Freefall.version)。开源，支持多种模型。" : "Version \(Freefall.version). Open source, model-agnostic.")).font(T.callout).foregroundStyle(P.ink2)
+                        Text((InterfaceLanguage.isChinese ? "版本 \(Freefall.version)-hatimwen。开源，支持多种模型。" : "Version \(Freefall.version)-hatimwen. Open source, model-agnostic.")).font(T.callout).foregroundStyle(P.ink2)
                     }
                 }
             }
