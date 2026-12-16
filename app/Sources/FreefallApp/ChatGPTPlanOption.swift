@@ -19,7 +19,7 @@ extension AppState {
             // Never back to the Demo model: the user already chose a real one.
             let before = defaults.string(forKey: "providerBeforeChatGPT")
             provider = ModelChoice.providerAfterChatGPTOff(previous: before)
-            model = (provider == before ? defaults.string(forKey: "modelBeforeChatGPT") : nil)
+            model = provider == CustomAPI.name ? customAPI.model : (provider == before ? defaults.string(forKey: "modelBeforeChatGPT") : nil)
                 ?? BrainLaunch.provider(named: provider).defaultModel
         }
         brainSettingsChanged()
@@ -29,7 +29,11 @@ extension AppState {
     /// (the Demo model, or a provider with no key): the ChatGPT plan when the
     /// Codex CLI is signed in, else a provider whose key is saved, else Settings.
     var modelOffer: ModelChoice.Offer? {
-        ModelChoice.offer(provider: provider, chatgpt: chatgptSignIn, keySaved: keyIsSaved)
+        if provider == CustomAPI.name && !customReady {
+            return ModelChoice.Offer(provider: nil, title: "Set up Custom API",
+                                     note: "Save the base URL, model and API key in Settings > Models.")
+        }
+        return ModelChoice.offer(provider: provider, chatgpt: chatgptSignIn, keySaved: keyIsSaved)
     }
 
     /// The offer's button. Returns false when there is nothing to switch to

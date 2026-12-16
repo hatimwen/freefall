@@ -268,6 +268,7 @@ def _local_up(local: list[tuple[str, str]]) -> set[str]:
 
 
 KEY_ENV_FOR = {
+    "custom": "FREEFALL_CUSTOM_API_KEY",
     "openai": "OPENAI_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
     "gemini": "GEMINI_API_KEY",
@@ -341,7 +342,9 @@ def selected_key_report(cfg: Config, app_provider: str | None, app_key_saved: bo
             else f"Selected model: {cfg.provider}. FAIL: its key {env} is NOT set in this terminal, so every "
             "request to a brain started here fails."
         )
-    if app_provider:
+    if app_provider and app_provider.lower() == "custom api":
+        lines.append("Freefall.app uses Custom API. Check its per-URL key in Settings > Models.")
+    elif app_provider:
         account = KEY_ENV_FOR.get(APP_PROVIDERS.get(app_provider.lower(), ""))
         if account is None:
             lines.append(f"Freefall.app uses {app_provider}, which needs no key.")

@@ -18,7 +18,10 @@ extension OnboardingView {
     ]
 
     var chosen: BrainLaunch.Provider { BrainLaunch.provider(named: state.provider) }
-    var hasKey: Bool { chosen.keyAccount.map { state.keyIsSaved($0) } ?? true }
+    var hasKey: Bool {
+        if state.provider == CustomAPI.name { return state.customReady }
+        return chosen.keyAccount.map { state.keyIsSaved($0) } ?? true
+    }
 
     var checkingAccounts: Bool { state.agentAccounts.isEmpty || state.agentAccounts.values.contains(.checking) }
     var signedInCLIs: [AgentCLI] { AgentAccounts.signedIn(state.agentAccounts) }
@@ -45,6 +48,7 @@ extension OnboardingView {
         let before = state.provider
         state.chooseModel(name)  // restarts a running brain (Run onboarding again)
         if state.provider != before {
+            customDirty = false
             keyDraft = KeychainDraft()
             keyCheck = .idle
         }
@@ -56,8 +60,29 @@ extension OnboardingView {
 
     @ViewBuilder var agentStep: some View {
         VStack(alignment: .leading, spacing: 16) {
-            signedInSection
-            manualSection
+            if state.provider == CustomAPI.name {
+                HStack {
+                    Label(CustomAPI.name, systemImage: "network").font(.headline)
+                    Spacer()
+                    Button("Other providers") { pick("OpenAI"); manualOpen = true }
+                        .buttonStyle(OBTextButton(accent: true))
+                }
+                CustomAPIForm(state: state, dirty: $customDirty)
+                    .padding(16)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(OB.card))
+            } else {
+                HStack {
+                    Text("Use your own API key and base URL").font(.callout).foregroundStyle(OB.ink2)
+                    Spacer()
+                    Button { pick(CustomAPI.name) } label: {
+                        Label(CustomAPI.name, systemImage: "network")
+                    }
+                    .buttonStyle(OBSecondaryButton())
+                    .obControl("Custom API", hint: "Set an OpenAI-compatible URL, model and key")
+                }
+                signedInSection
+                manualSection
+            }
             if state.provider == "Demo" {
                 HStack(spacing: 10) {
                     OBStatusTag(on: true, onText: "Demo model")

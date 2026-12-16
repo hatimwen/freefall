@@ -132,6 +132,9 @@ public final class BrainProcess {
 
     func start(host: String, port: Int, providerSpec: String, arguments: [String] = [],
                keys: [String: String]) -> Outcome {
+        if providerSpec.hasPrefix("custom:"), keys[CustomAPI.keyVariable] == nil {
+            return .failed("Could not read the Custom API key. Unlock your Keychain or save the key again.")
+        }
         let cmd: BrainLaunch.Command
         do {
             cmd = try BrainLaunch.command(

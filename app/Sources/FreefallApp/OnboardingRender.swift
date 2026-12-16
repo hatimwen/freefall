@@ -62,6 +62,10 @@ enum OnboardingRender {
             s.provider = "Anthropic"
             s.model = BrainLaunch.provider(named: "Anthropic").defaultModel
         },
+        Shot(name: "1-agent-custom", step: .agent) { s in
+            s.provider = CustomAPI.name
+            s.customAPI = CustomAPI(baseURL: "https://api.example.com/v1", model: "vision-model")
+        },
         Shot(name: "1-agent-checking", step: .agent) { s in
             s.agentAccounts = Dictionary(uniqueKeysWithValues: AgentCLI.allCases.map { ($0, AgentAccount.checking) })
         },

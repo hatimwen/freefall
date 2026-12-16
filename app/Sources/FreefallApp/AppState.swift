@@ -151,6 +151,9 @@ final class AppState: ObservableObject {
         }
     }
     @Published var brainURL: String { didSet { defaults.set(brainURL, forKey: "brainURL") } }
+    @Published var customAPI: CustomAPI {
+        didSet { defaults.set(try? JSONEncoder().encode(customAPI), forKey: "customAPI") }
+    }
     @Published var provider: String { didSet { defaults.set(provider, forKey: "provider") } }
     @Published var model: String { didSet { defaults.set(model, forKey: "model") } }
     @Published var driveConsent: Bool { didSet { defaults.set(driveConsent, forKey: "driveConsent"); if !driveConsent && mode == .drive { mode = .background } } }
@@ -388,6 +391,7 @@ final class AppState: ObservableObject {
         }
         mode = InputMode(rawValue: d.string(forKey: "mode") ?? "") ?? .background
         brainURL = d.string(forKey: "brainURL") ?? Freefall.defaultBrainURL
+        customAPI = d.data(forKey: "customAPI").flatMap { try? JSONDecoder().decode(CustomAPI.self, from: $0) } ?? CustomAPI()
         provider = d.string(forKey: "provider") ?? "OpenAI"
         model = d.string(forKey: "model") ?? "gpt-6-luna"
         driveConsent = d.bool(forKey: "driveConsent")
@@ -443,7 +447,9 @@ final class AppState: ObservableObject {
             UserDefaults(suiteName: "com.apple.HIToolbox")?.array(forKey: "AppleEnabledInputSources") as? [[String: Any]])
     }
 
-    var providerSpec: String { BrainLaunch.spec(provider: provider, model: model) }
+    var providerSpec: String {
+        BrainLaunch.spec(provider: provider, model: provider == CustomAPI.name ? customAPI.model : model)
+    }
 
     /// Voice flags for the brain we start (a brain someone else runs keeps its own).
     /// The voice is set to stay on this Mac: the Whisper server or a speech
@@ -476,7 +482,7 @@ final class AppState: ObservableObject {
     func recipients(includeLive: Bool) -> [String] {
         Disclosure.recipients(provider: provider, model: model, liveProvider: includeLive ? LiveProviders.forApp(liveProvider) : nil,
                               openAIKey: KeychainStore.has(account: "OPENAI_API_KEY"), localBaseURL: localBaseURL,
-                              voiceLocal: voiceStaysLocal)
+                              voiceLocal: voiceStaysLocal, customURL: customAPI.normalized?.baseURL)
     }
 
     /// Where the Local (Ollama) model runs, as the brain will read it.
@@ -493,7 +499,8 @@ final class AppState: ObservableObject {
 
     /// Who receives per-app notes (the planner only), named like the disclosure.
     var notesRecipient: String? {
-        Disclosure.notesRecipient(provider: provider, model: model, localBaseURL: localBaseURL)
+        if provider == CustomAPI.name { return customAPI.normalized?.baseURL ?? CustomAPI.name }
+        return Disclosure.notesRecipient(provider: provider, model: model, localBaseURL: localBaseURL)
     }
 
     var disclosureText: String {
@@ -572,7 +579,15 @@ final class AppState: ObservableObject {
     }
 
     /// Plain-words check before a real run: does the picked provider have a key?
+    var customReady: Bool {
+        guard let api = customAPI.normalized, api == customAPI else { return false }
+        return keyIsSaved(api.account)
+    }
+
     var missingKey: String? {
+        if provider == CustomAPI.name {
+            return customReady ? nil : "Save a base URL, model and API key in Settings > Models."
+        }
         let p = BrainLaunch.provider(named: provider)
         guard let account = p.keyAccount, !KeychainStore.has(account: account) else { return nil }
         return "\(p.name) needs a key. Paste it in Settings > Models."
@@ -594,6 +609,14 @@ final class AppState: ObservableObject {
         session?.close()
         session = nil
         brainReportsVoiceLocal = nil  // the next brain says for itself
+        if provider == CustomAPI.name && !customReady {
+            let why = "Save the Custom API settings before connecting."
+            brainNote = why
+            status = .unreachable(why)
+            failPending(why)
+            endLiveWithoutSession()
+            return
+        }
         // Nothing is captured or sent before the user accepted the disclosure.
         guard disclosureAccepted else {
             status = .off
@@ -611,6 +634,7 @@ final class AppState: ObservableObject {
         }
         status = .connecting
         guard autoStartBrain, BrainLaunch.localEndpoint(url.absoluteString) != nil else {
+            if provider == CustomAPI.name { customBrainUnavailable(); return }
             brainNote = brain.running ? nil : externalBrainNote  // keys are never pushed to a brain we did not start
             openSession(at: url)
             return
@@ -625,6 +649,7 @@ final class AppState: ObservableObject {
                 self.brainNote = nil
                 self.openSession(at: url)
             case .alreadyRunning:
+                if self.provider == CustomAPI.name { self.customBrainUnavailable(); return }
                 self.brainNote = self.brain.running ? nil : self.externalBrainNote
                 self.openSession(at: url)
             case .failed(let why):
@@ -637,13 +662,29 @@ final class AppState: ObservableObject {
         }
     }
 
+    private func customBrainUnavailable() {
+        let why = "Custom API needs Freefall to start its own brain. Enable automatic start and choose an unused local port."
+        status = .unreachable(why)
+        brainNote = why
+        failPending(why)
+        endLiveWithoutSession()
+    }
+
     /// Starts the brain we own (or finds one running), then calls `done` on
     /// the main queue; replaced in tests so no real brain starts.
     lazy var ensureBrain: (String, @escaping (BrainProcess.Outcome) -> Void) -> Void = { [unowned self] url, done in
         let accounts = self.keyAccountsForBrain
         let read = self.brainKeys
+        let api = self.provider == CustomAPI.name ? self.customAPI : nil
         self.brain.ensure(brainURL: url, providerSpec: self.providerSpec, arguments: self.brainArguments,
-                          keys: { read(accounts) }, done: done)
+                          keys: {
+                              var values = read(accounts)
+                              if let api {
+                                  guard let custom = api.environment(read: { read([$0])[$0] }) else { return [:] }
+                                  values.merge(custom) { _, new in new }
+                              }
+                              return values
+                          }, done: done)
     }
 
     /// No session can open (the brain did not start, for example after a
@@ -685,7 +726,7 @@ final class AppState: ObservableObject {
             useDemoModel()
         } else {
             provider = name
-            model = BrainLaunch.provider(named: name).defaultModel
+            model = name == CustomAPI.name ? customAPI.model : BrainLaunch.provider(named: name).defaultModel
         }
         applyBrainSettings()
     }

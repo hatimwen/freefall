@@ -20,6 +20,14 @@
 
 Freefall is a voice and screen agent for macOS that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter or a model running on your own machine. It streams your screen and your voice, starts acting while you are still talking, and hands quick judgments to a fast decision model so the big model only plans.
 
+## Custom API on macOS
+
+Build this fork from source with `make app`. The upstream downloads below contain the upstream UI.
+
+Choose **Custom API** in setup or under **Settings → Models → Provider and model**. Enter a base URL such as `https://api.example.com/v1`, a vision model ID and an API key. Choose **Responses** (default) or **Chat Completions** and check the displayed request URL before saving. The server must support streaming and image input. HTTPS is required except on loopback.
+
+**Save API settings** stores a separate key in the macOS login Keychain for each base URL. Saving makes no model request to validate the key. Freefall starts its own local brain with these settings. The selected endpoint receives your requests and screen frames when you run a task, including in dry-run mode. Voice transcription and safety checks keep their existing settings.
+
 ## Install
 
 macOS 14 or later on Apple silicon; Intel Macs are not supported ([see below](#intel-mac)). Windows and Linux are in preview: a Windows MSI (not signed yet) and a Linux AppImage are on the [releases page](https://github.com/walidboulanouar/freefall/releases).
