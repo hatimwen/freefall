@@ -49,7 +49,13 @@ struct CustomAPIForm: View {
                 }
                 GridRow {
                     Text(tr("Model"))
-                    field(tr("Vision model ID"), text: $draft.model)
+                    HStack {
+                        field(tr("Vision model ID"), text: $draft.model)
+                        if draft.model != CustomAPI.defaultModel {
+                            Button("GPT-6.1 Terra") { draft.model = CustomAPI.defaultModel }
+                                .buttonStyle(.borderless).fixedSize()
+                        }
+                    }
                 }
                 GridRow {
                     Text(tr("API Key"))
@@ -58,7 +64,7 @@ struct CustomAPIForm: View {
                     } else {
                         SecureField(saved ? tr("Saved in Keychain · paste to replace") : tr("Paste the key for this URL"),
                                     text: $key.value)
-                            .textFieldStyle(.roundedBorder).accessibilityLabel(tr("Custom API key"))
+                            .labelsHidden().textFieldStyle(.roundedBorder).accessibilityLabel(tr("Custom API key"))
                     }
                 }
             }
@@ -98,7 +104,7 @@ struct CustomAPIForm: View {
         if isStatic {
             OBFieldLook(text: text.wrappedValue.isEmpty ? hint : text.wrappedValue, placeholder: text.wrappedValue.isEmpty, mono: true)
         } else {
-            TextField(hint, text: text).textFieldStyle(.roundedBorder).font(.system(.body, design: .monospaced))
+            TextField(hint, text: text).labelsHidden().textFieldStyle(.roundedBorder).font(.system(.body, design: .monospaced))
         }
     }
 

@@ -43,23 +43,24 @@ struct SettingsView: View {
             }
             .navigationSplitViewColumnWidth(170)
         } detail: {
-            Group {
-                switch pane ?? .general {
-                case .general: general
-                case .models: models
-                case .safety: safety
-                case .privacy: privacy
-                case .shortcuts: shortcuts
-                case .voice: voice
-                case .about: about
-                }
-            }
-            .formStyle(.grouped)
-            .toggleStyle(CanopySwitch())
-            .safeAreaInset(edge: .top, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(tr((pane ?? .general).rawValue)).font(T.title).foregroundStyle(P.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 20).padding(.top, 14)
+                    .padding(.horizontal, 20).padding(.vertical, 12)
+                Divider()
+                Group {
+                    switch pane ?? .general {
+                    case .general: general
+                    case .models: models
+                    case .safety: safety
+                    case .privacy: privacy
+                    case .shortcuts: shortcuts
+                    case .voice: voice
+                    case .about: about
+                    }
+                }
+                .formStyle(.grouped)
+                .toggleStyle(CanopySwitch())
+                .clipped()
             }
         }
         .tint(P.canopy)
@@ -69,6 +70,7 @@ struct SettingsView: View {
     var general: some View {
         Form {
             Section { LanguagePicker(state: state) }
+            providerSection
             Section(header: FormHeader(tr("Behaviour"))) {
                 LabeledContent(tr("Input mode")) {
                     ModeSegments(mode: $state.mode, driveAllowed: state.driveConsent).frame(width: 320)
@@ -171,6 +173,11 @@ struct SettingsView: View {
                         .font(T.callout).foregroundStyle(P.ink2)
                 }
             }
+        }
+    }
+
+    var providerSection: some View {
+        Section {
             LabeledContent(tr("Provider and model")) {
                 HStack {
                     Picker("", selection: Binding(get: { state.provider }, set: { name in
@@ -185,6 +192,9 @@ struct SettingsView: View {
                             .onSubmit { state.brainSettingsChanged() }
                     }
                 }
+            }
+            if state.provider == CustomAPI.name {
+                CustomAPIForm(state: state)
             }
             ChatGPTPlanRow(state: state)
         }
@@ -210,14 +220,9 @@ struct SettingsView: View {
 
     var models: some View {
         Form {
+            providerSection
+            if state.provider != CustomAPI.name { savedKeys }
             brainSection
-            if state.provider == CustomAPI.name {
-                Section(header: FormHeader(tr(CustomAPI.name))) {
-                    CustomAPIForm(state: state)
-                }
-            } else {
-                savedKeys
-            }
         }
     }
 

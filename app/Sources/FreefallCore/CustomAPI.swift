@@ -8,13 +8,14 @@ public struct CustomAPI: Codable, Equatable, Sendable {
         public var path: String { self == .responses ? "/responses" : "/chat/completions" }
     }
 
+    public static let defaultModel = "gpt-6.1-terra"
     public static let name = "Custom API"
     public static let keyVariable = "FREEFALL_CUSTOM_API_KEY"
     public var baseURL: String
     public var model: String
     public var wire: Wire
 
-    public init(baseURL: String = "", model: String = "", wire: Wire = .responses) {
+    public init(baseURL: String = "", model: String = CustomAPI.defaultModel, wire: Wire = .responses) {
         self.baseURL = baseURL
         self.model = model
         self.wire = wire

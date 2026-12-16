@@ -22,7 +22,7 @@ Freefall is a voice and screen agent for macOS that works with any model: OpenAI
 
 ## Custom API on macOS
 
-**简体中文 / English** · 在首次设置页顶部，或“设置 → 通用 → 界面语言”中选择简体中文、English 或跟随系统。界面语言与语音识别语言分别设置。选择“自定义 API”即可输入接口地址、视觉模型 ID 和 API 密钥，或点击“从 CC Switch 导入”。核对地址后保存。切换服务商后需再次导入。
+**简体中文 / English** · 在首次设置页顶部，或“设置 → 通用 → 界面语言”中选择简体中文、English 或跟随系统。界面语言与语音识别语言分别设置。在“通用”或“模型”中选择“自定义 API”即可输入接口地址、视觉模型 ID 和 API 密钥，或点击“从 CC Switch 导入”。核对地址后保存。切换服务商后需再次导入。新建默认使用 `gpt-6.1-terra`，导入保留原模型。
 
 [下载 macOS 安装包](https://github.com/hatimwen/freefall/releases/latest/download/Freefall-macOS.dmg) · [所有版本](https://github.com/hatimwen/freefall/releases) · [上游项目](https://github.com/walidboulanouar/freefall)
 

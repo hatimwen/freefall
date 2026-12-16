@@ -4,6 +4,12 @@ import Testing
 @testable import FreefallApp
 
 @Suite struct CustomAPITests {
+    @Test func newEndpointsDefaultToTerraAndKeepExplicitModels() {
+        #expect(CustomAPI().model == "gpt-6.1-terra")
+        #expect(BrainLaunch.provider(named: CustomAPI.name).defaultModel == CustomAPI().model)
+        #expect(CustomAPI(baseURL: "https://example.org", model: "vision").normalized?.model == "vision")
+    }
+
     @Test func normalizeAndRejectAmbiguousURLs() {
         let api = CustomAPI(baseURL: " https://example.org/proxy/v1/responses/ ", model: " vision ")
         #expect(api.normalized == CustomAPI(baseURL: "https://example.org/proxy/v1", model: "vision"))

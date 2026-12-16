@@ -52,7 +52,7 @@ public enum BrainLaunch {
                  defaultModel: "deepseek-flash", keyHint: "platform.deepseek.com/api_keys"),
         // Custom API uses a per-URL Keychain account, outside the shared API keys picker.
         Provider(name: CustomAPI.name, vendor: "custom", keyAccount: nil,
-                 defaultModel: "", keyHint: "Use your own OpenAI-compatible endpoint"),
+                 defaultModel: CustomAPI.defaultModel, keyHint: "Use your own OpenAI-compatible endpoint"),
         Provider(name: "Local", vendor: "ollama", keyAccount: nil,
                  defaultModel: "qwen2.5vl:7b", keyHint: "Runs on this Mac with Ollama, no key needed"),
         Provider(name: ChatGPTPlan.providerName, vendor: "chatgpt", keyAccount: nil,
