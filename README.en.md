@@ -74,7 +74,9 @@ text provider and defaults for the others. To test just one model, use
 `freefall doctor --ping --ping-spec gemini:YOUR_MODEL_ID`. A ping that returns no text within
 20 tokens is inconclusive about model access and appears as a failed check.
 
-If Screen Recording or Accessibility still appears off, use Settings → Privacy → Check again and restart Freefall. A different ad-hoc build may need a fresh grant. Reveal the current app in Finder and add this copy under System Settings → Privacy & Security.
+**Settings → Privacy** and the setup assistant show the current app path and permissions. Return from System Settings or choose **Check again** to compare these indicators with a fresh read from the same app. This check does not capture the screen, record audio or prompt for access. Restart Freefall after your current task if it lists a change. If both checks still show missing access, use **Show in Finder** and confirm the exact copy under System Settings → Privacy & Security. After a signature change you may need to remove an older entry and add this copy again.
+
+On macOS, Freefall masks recognized password fields before encoding frames. Missing Accessibility access or an uncertain focused-field check pauses transmission. Custom controls and other unrecognized content may remain visible. Close sensitive windows before starting a session.
 
 ## How it works
 
@@ -223,7 +225,7 @@ Every ad-hoc build has a new signature, and macOS ties Screen Recording, Accessi
 
 When nothing answers at the brain URL (`ws://127.0.0.1:8765/v1/session` by default), the app starts the brain from this folder's `.venv` (or with `uv run`) using the model you picked, and stops it when you quit. The key you paste in onboarding or Settings is stored in your login Keychain and handed only to that brain process, as its environment: never over the network, never to files or logs. Saving a key or picking another model restarts that brain, so a pasted key works right away. If something is missing, the popover says what to run. The brain's log is `~/Library/Logs/Freefall/brain.log`.
 
-To run the brain yourself (another port, a remote machine, your own keys from the environment), start it first and the app uses it as is, or turn off "Start the brain automatically" in Settings. Keys saved in the app are not sent to a brain you started; export them before `freefall serve`:
+With **Start the brain automatically** enabled, the app verifies that the local service is its own before opening a session. If the port is busy, choose another free port under **Settings → Models → Brain**. Keep automatic startup enabled for **Custom API**. For other providers you can run the service separately by turning off automatic startup and configuring the service environment before running `freefall serve`. An independently started service does not receive keys from the app.
 
 ```bash
 freefall serve --provider openrouter:anthropic/claude-haiku-5.5 --decider openai:gpt-6-luna
