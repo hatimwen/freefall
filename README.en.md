@@ -74,9 +74,9 @@ text provider and defaults for the others. To test just one model, use
 `freefall doctor --ping --ping-spec gemini:YOUR_MODEL_ID`. A ping that returns no text within
 20 tokens is inconclusive about model access and appears as a failed check.
 
-**Settings → Privacy** and the setup assistant show the current app path and permissions. Return from System Settings or choose **Check again** to compare these indicators with a fresh read from the same app. This check does not capture the screen, record audio or prompt for access. Restart Freefall after your current task if it lists a change. If both checks still show missing access, use **Show in Finder** and confirm the exact copy under System Settings → Privacy & Security. After a signature change you may need to remove an older entry and add this copy again.
+**Settings → Privacy** and the setup assistant show the current app path and permissions. Return from System Settings or choose **Check again** to compare these indicators with a fresh read from the same app. This check does not capture the screen, record audio or prompt for access. Restart Freefall after your current task if it lists a change. If both checks still show missing access, use **Show in Finder** and confirm the exact copy under System Settings → Privacy & Security. After a signature change, use **Copy path**. In Accessibility or Screen & System Audio Recording, remove the old Freefall entry, click +, press ⇧⌘G and paste the path. Select this app and restart if prompted. For the microphone, choose **Allow** in Freefall or enable access in System Settings. Text input works without a microphone.
 
-On macOS, Freefall masks recognized password fields before encoding frames. Missing Accessibility access or an uncertain focused-field check pauses transmission. Custom controls and other unrecognized content may remain visible. Close sensitive windows before starting a session.
+On macOS, Freefall masks recognized password fields, including those in Chrome and other Chromium browsers, before encoding frames. Missing Accessibility access or an uncertain focused-field check pauses transmission. Freefall does not plan actions from a withheld frame. Custom controls and other unrecognized content may remain visible. Close sensitive windows before starting a session.
 
 ## How it works
 
