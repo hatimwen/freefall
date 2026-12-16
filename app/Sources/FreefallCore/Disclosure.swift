@@ -138,6 +138,16 @@ public enum Disclosure {
     /// `voiceLocal`, speech becomes text on this Mac and the voice is not sent.
     /// With memory on (the default) it also says what memory sends.
     public static func firstRun(recipients: [String], voiceLocal: Bool = false, memoryOn: Bool = false) -> String {
+        if InterfaceLanguage.isChinese {
+            let target = recipients.joined(separator: "、")
+            if recipients.isEmpty {
+                return "Freefall 运行时仅在本机读取屏幕、语音和当前应用的文字。" + (memoryOn ? tr(memoryLocal) : "")
+            }
+            let message = voiceLocal
+                ? "Freefall 运行时会向 \(target) 发送屏幕画面和当前应用的文字。录音留在本机。"
+                : "Freefall 运行时会向 \(target) 发送屏幕画面、语音和当前应用的文字。"
+            return message + (memoryOn ? tr(memorySent) : "")
+        }
         guard !recipients.isEmpty else {
             let base = "Freefall reads your screen, your voice and the text of the app you are using on this Mac only, while it is running."
             return memoryOn ? base + " " + memoryLocal : base
@@ -160,6 +170,10 @@ public enum Disclosure {
 
     /// Per-app notes (Settings > Privacy), in "What leaves your Mac" and the notes section.
     public static func appNotesLine(recipient: String?) -> String {
+        if InterfaceLanguage.isChinese {
+            guard let recipient else { return "应用专属备注留在本机。" }
+            return "该应用位于前台或为当前操作目标时，专属备注会随请求发送至 \(recipient)。"
+        }
         guard let recipient else {
             return "Notes for one app stay on this Mac: the model you picked runs here."
         }
@@ -224,7 +238,7 @@ public enum Disclosure {
 
     /// The extra line when the disclosure is shown again: who is new.
     public static func newRecipientsLine(_ new: [String]) -> String? {
-        new.isEmpty ? nil : "New since you last agreed: \(list(new))."
+        new.isEmpty ? nil : (InterfaceLanguage.isChinese ? "新增接收方：" + new.joined(separator: "、") : "New since you last agreed: \(list(new)).")
     }
 
     /// The line under it, next to the Private mode link.
@@ -236,6 +250,12 @@ public enum Disclosure {
     /// OpenAI when you ask".
     public static func menuBarTitle(capture: CaptureMode, targetApp: String?, recipients: [String], active: Bool = true) -> String {
         let app = targetApp.flatMap { $0.isEmpty ? nil : $0 }
+        if InterfaceLanguage.isChinese {
+            if capture == .app && app == nil { return "隐私模式 · 未选择应用" }
+            if recipients.isEmpty { return "仅限本机" }
+            let target = recipients.joined(separator: "、")
+            return active ? (capture == .screen ? "屏幕" : app ?? "") + " → " + target : "请求时共享给 " + target
+        }
         if capture == .app && app == nil { return "Private: no app picked" }
         if recipients.isEmpty { return "Stays on this Mac" }
         guard active else { return "Shared with \(list(recipients)) when you ask" }
@@ -246,6 +266,13 @@ public enum Disclosure {
     /// to whom; while idle, that it is shared only when you ask.
     public static func indicator(capture: CaptureMode, targetApp: String?, recipients: [String], active: Bool = true,
                                  voiceLocal: Bool = false) -> String {
+        if InterfaceLanguage.isChinese {
+            if capture == .app && targetApp == nil { return "隐私模式 · 请在设置中选择要共享的应用" }
+            let subject = capture == .app ? "仅共享 " + (targetApp ?? "") : "屏幕和应用文字"
+            if recipients.isEmpty { return subject + "和录音均留在本机" }
+            let audio = voiceLocal ? "，录音留在本机" : "，包括语音"
+            return subject + (active ? "正在发送至 " : "将在请求时发送至 ") + recipients.joined(separator: "、") + audio
+        }
         let stays = voiceLocal ? voiceStays : ""
         switch capture {
         case .screen:

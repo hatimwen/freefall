@@ -30,8 +30,8 @@ extension AppState {
     /// Codex CLI is signed in, else a provider whose key is saved, else Settings.
     var modelOffer: ModelChoice.Offer? {
         if provider == CustomAPI.name && !customReady {
-            return ModelChoice.Offer(provider: nil, title: "Set up Custom API",
-                                     note: "Save the base URL, model and API key in Settings > Models.")
+            return ModelChoice.Offer(provider: nil, title: tr("Set up Custom API"),
+                                     note: tr("Save the base URL, model and API key in Settings > Models."))
         }
         return ModelChoice.offer(provider: provider, chatgpt: chatgptSignIn, keySaved: keyIsSaved)
     }
@@ -137,17 +137,17 @@ struct ChatGPTPlanRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Toggle(isOn: Binding(get: { state.useChatGPTPlan }, set: { state.setUseChatGPTPlan($0) })) {
-                Text("Use my ChatGPT plan")
+                Text(tr("Use my ChatGPT plan"))
             }
             .disabled(!state.useChatGPTPlan && !state.chatgptSignIn.usable)
-            .accessibilityHint(ChatGPTPlan.explainer)
-            Text(ChatGPTPlan.explainer).font(T.callout).foregroundStyle(P.ink2)
+            .accessibilityHint(tr(ChatGPTPlan.explainer))
+            Text(tr(ChatGPTPlan.explainer)).font(T.callout).foregroundStyle(P.ink2)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 6) {
                 Image(systemName: state.chatgptSignIn.usable ? "checkmark.circle.fill" : "info.circle")
                     .foregroundStyle(state.chatgptSignIn.usable ? P.landed : P.ink3).font(.system(size: 11))
-                Text(state.chatgptSignIn.summary).font(T.caption).foregroundStyle(P.ink3)
-                Button("Check again") { state.checkChatGPTPlan() }.buttonStyle(LinkButton())
+                Text(tr(state.chatgptSignIn.summary)).font(T.caption).foregroundStyle(P.ink3)
+                Button(tr("Check again")) { state.checkChatGPTPlan() }.buttonStyle(LinkButton())
             }
         }
         .onAppear { if state.chatgptSignIn == .unchecked { state.checkChatGPTPlan() } }

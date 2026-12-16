@@ -1,3 +1,4 @@
+import FreefallCore
 import AppKit
 import SwiftUI
 
@@ -18,11 +19,11 @@ public struct DemoStageView: View {
                     Circle().fill(Color(nsColor: NSColor(hex: 0x28C840))).frame(width: 11, height: 11)
                     Spacer()
                 }
-                Text("Directory").font(Theme.Typography.title).foregroundStyle(Color(nsColor: NSColor(hex: 0x15171C)))
+                Text(tr("Directory")).font(Theme.Typography.title).foregroundStyle(Color(nsColor: NSColor(hex: 0x15171C)))
                 HStack(spacing: 8) {
                     HStack(spacing: 6) {
                         Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(.gray)
-                        Text(card.query.isEmpty ? "Search" : card.query)
+                        Text(card.query.isEmpty ? tr("Search") : card.query)
                             .font(Theme.Typography.body)
                             .foregroundStyle(card.query.isEmpty ? Color.gray : Color(nsColor: NSColor(hex: 0x15171C)))
                         Spacer()
@@ -31,7 +32,7 @@ public struct DemoStageView: View {
                     .frame(width: 220, height: 26)
                     .background(RoundedRectangle(cornerRadius: 7).fill(.white))
                     .overlay(RoundedRectangle(cornerRadius: 7).stroke(card.query.isEmpty ? Color.black.opacity(0.12) : Color.black.opacity(0.35), lineWidth: card.query.isEmpty ? 0.5 : 1.5))
-                    Text("Search").font(Theme.Typography.headline).foregroundStyle(Color(nsColor: NSColor(hex: 0x15171C)))
+                    Text(tr("Search")).font(Theme.Typography.headline).foregroundStyle(Color(nsColor: NSColor(hex: 0x15171C)))
                         .padding(.horizontal, 10).frame(height: 26)
                         .background(RoundedRectangle(cornerRadius: 7).fill(Color(nsColor: NSColor(hex: 0xF2F3F5))))
                         .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.black.opacity(0.12), lineWidth: 0.5))
@@ -53,7 +54,7 @@ public struct DemoStageView: View {
 
 public final class DemoCard: ObservableObject {
     @Published public var query = ""
-    @Published public var result = "No search yet"
+    @Published public var result = tr("No search yet")
     public init() {}
 }
 
@@ -61,13 +62,13 @@ public final class DemoCard: ObservableObject {
 public struct BuddySheetView: View {
     public init() {}
     let states: [(BuddyState, String, String)] = [
-        (.idle, "Idle", "Follows your cursor"),
-        (.listening, "Listening", "Rings follow your voice"),
-        (.thinking, "Thinking", "A light shimmer"),
-        (.working, "Working", "Flies, leaves a trail"),
-        (.paused, "Paused", "Amber and still"),
-        (.error, "Can't find Search", "One shake, plain words"),
-        (.done, "Done", "Landed, verified"),
+        (.idle, tr("Idle"), tr("Follows your cursor")),
+        (.listening, tr("Listening"), tr("Rings follow your voice")),
+        (.thinking, tr("Thinking"), tr("A light shimmer")),
+        (.working, tr("Working"), tr("Flies, leaves a trail")),
+        (.paused, tr("Paused"), tr("Amber and still")),
+        (.error, tr("Can't find Search"), tr("One shake, plain words")),
+        (.done, tr("Done"), tr("Landed, verified")),
     ]
 
     public var body: some View {
@@ -91,7 +92,7 @@ public struct BuddySheetView: View {
                         }
                         .frame(height: 120)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(s.0 == .error ? "Error" : s.1).font(Theme.Typography.headline).foregroundStyle(Theme.Palette.ink)
+                            Text(s.0 == .error ? tr("Error") : s.1).font(Theme.Typography.headline).foregroundStyle(Theme.Palette.ink)
                             Text(s.2).font(Theme.Typography.callout).foregroundStyle(Theme.Palette.ink2)
                         }
                         .frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40, alignment: .topLeading)

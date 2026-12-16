@@ -19,10 +19,10 @@ struct ShortcutRecorder: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: 4) {
             HStack(spacing: 6) {
-                Keycap(text: recording ? "Press keys" : current?.display ?? "None")
-                Button(recording ? "Cancel" : "Change") { recording ? stop() : start() }
+                Keycap(text: recording ? tr("Press keys") : current?.display ?? tr("None"))
+                Button(recording ? tr("Cancel") : tr("Change")) { recording ? stop() : start() }
                 if clearable, current != nil, !recording {
-                    Button("Remove") {
+                    Button(tr("Remove")) {
                         problem = nil
                         onSet(nil)
                     }

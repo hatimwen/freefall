@@ -27,46 +27,46 @@ struct CustomAPIForm: View {
         VStack(alignment: .leading, spacing: 10) {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                 GridRow {
-                    Text("API type")
-                    OBSegments(label: "API type", options: CustomAPI.Wire.allCases.map { ($0, $0.title) },
+                    Text(tr("API type"))
+                    OBSegments(label: tr("API type"), options: CustomAPI.Wire.allCases.map { ($0, $0.title) },
                                selection: $draft.wire)
                 }
                 GridRow {
-                    Text("Base URL")
+                    Text(tr("Base URL"))
                     field("https://api.example.com/v1", text: $draft.baseURL)
                 }
                 GridRow {
-                    Text("Model")
-                    field("Vision model ID", text: $draft.model)
+                    Text(tr("Model"))
+                    field(tr("Vision model ID"), text: $draft.model)
                 }
                 GridRow {
-                    Text("API Key")
+                    Text(tr("API Key"))
                     if isStatic {
-                        OBFieldLook(text: "Paste the key for this URL", placeholder: true)
+                        OBFieldLook(text: tr("Paste the key for this URL"), placeholder: true)
                     } else {
-                        SecureField(saved ? "Saved in Keychain · paste to replace" : "Paste the key for this URL",
+                        SecureField(saved ? tr("Saved in Keychain · paste to replace") : tr("Paste the key for this URL"),
                                     text: $key.value)
-                            .textFieldStyle(.roundedBorder).accessibilityLabel("Custom API key")
+                            .textFieldStyle(.roundedBorder).accessibilityLabel(tr("Custom API key"))
                     }
                 }
             }
             if let api = draft.normalized {
-                Text("Requests go to " + api.baseURL + api.wire.path)
+                Text(tr("Requests go to ") + api.baseURL + api.wire.path)
                     .textSelection(.enabled).font(.callout).fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Enter a model ID and an HTTPS base URL including any version path. HTTP works on localhost.")
+                Text(tr("Enter a model ID and an HTTPS base URL including any version path. HTTP works on localhost."))
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
                 if key.saveFailed {
-                    Text("Could not save to Keychain. Try again.").foregroundStyle(.red)
+                    Text(tr("Could not save to Keychain. Try again.")).foregroundStyle(.red)
                 } else if saved && !changed {
-                    Label("Saved in Keychain", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    Label(tr("Saved in Keychain"), systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                 } else {
-                    Text("Keys are saved separately for each URL.").font(.callout).foregroundStyle(.secondary)
+                    Text(tr("Keys are saved separately for each URL.")).font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Save API settings", action: save)
+                Button(tr("Save API settings"), action: save)
                     .buttonStyle(OBSecondaryButton())
                     .disabled(draft.normalized == nil || !changed || !(key.canSave || (key.value.isEmpty && saved)))
             }

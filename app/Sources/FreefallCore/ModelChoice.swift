@@ -40,6 +40,17 @@ public enum ModelChoice {
                              keySaved: (String) -> Bool) -> Offer? {
         guard needsRealModel(provider: name, keySaved: keySaved) else { return nil }
         let p = BrainLaunch.provider(named: name)
+        if InterfaceLanguage.isChinese {
+            let message = p.scripted ? "演示模型只展示操作计划，不会点击或输入。" : "\(p.name) 需要 API 密钥。"
+            if chatgpt.usable {
+                return Offer(provider: ChatGPTPlan.providerName, title: "使用我的 ChatGPT 套餐",
+                             note: message + "已在 Codex CLI 登录，可直接使用。")
+            }
+            if let ready = BrainLaunch.providers.first(where: { q in q.keyAccount.map(keySaved) ?? false }) {
+                return Offer(provider: ready.name, title: "使用 " + ready.name, note: message + ready.name + " 的密钥已保存。")
+            }
+            return Offer(provider: nil, title: "选择模型", note: message + "请在“设置 → 模型”中配置。")
+        }
         let why = p.scripted ? demoNotice : "\(p.name) needs a key before it can work."
         if chatgpt.usable {
             return Offer(provider: ChatGPTPlan.providerName, title: "Use my ChatGPT plan",
