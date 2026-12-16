@@ -218,10 +218,21 @@ jobs:
           else
             echo "::notice::no packaging/homebrew/freefall.rb or no DMG: no cask in this release"
           fi
-      - name: SBOM (SPDX, from the dependency graph)
+      # Forks can have the dependency graph disabled. Scan only the tag,
+      # without the installers or runner files, and include the pinned brain.
+      - name: SBOM (SPDX, from the release tag)
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/dependency-graph/sbom" --jq .sbom > dist/freefall-sbom.spdx.json
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          mkdir "$RUNNER_TEMP/source"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/source"
+          cp scripts/brain-lock.txt "$RUNNER_TEMP/source/requirements.txt"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz -o syft.tar.gz
+          echo 'ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b  syft.tar.gz' | sha256sum -c -
+          tar -xzf syft.tar.gz -C "$RUNNER_TEMP" syft
+          SYFT_CHECK_FOR_APP_UPDATE=false "$RUNNER_TEMP/syft" "dir:$RUNNER_TEMP/source" \
+            --source-name freefall --source-version "${TAG#v}" -o spdx-json=dist/freefall-sbom.spdx.json
       - name: SHA256SUMS
         working-directory: dist
         run: |

@@ -8,6 +8,9 @@ struct CustomAPIForm: View {
     @Environment(\.onboardingStatic) var isStatic
     @ViewState private var draft: CustomAPI
     @ViewState private var key = KeychainDraft()
+    @ViewState private var importing = false
+    @ViewState private var importError: String?
+    @ViewState private var importedURL: String?
     @Binding private var dirty: Bool
 
     init(state: AppState, dirty: Binding<Bool> = .constant(false)) {
@@ -25,6 +28,15 @@ struct CustomAPIForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Button(action: importCurrent) {
+                    Label(tr("Import from CC Switch"), systemImage: "square.and.arrow.down")
+                }
+                .buttonStyle(OBSecondaryButton())
+                Text(tr(importError ?? (importedURL == nil ? "Current Codex provider" : "Imported. Check the URL before saving.")))
+                    .font(.callout).foregroundStyle(importError == nil ? Color.secondary : Color.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                 GridRow {
                     Text(tr("API type"))
@@ -71,6 +83,14 @@ struct CustomAPIForm: View {
                     .disabled(draft.normalized == nil || !changed || !(key.canSave || (key.value.isEmpty && saved)))
             }
         }
+        .disabled(importing)
+        .onChange(of: draft.baseURL) { _, url in
+            // An imported key must never follow an edit to another server.
+            if let importedURL, url != importedURL {
+                key = KeychainDraft()
+                self.importedURL = nil
+            }
+        }
         .onChange(of: changed) { _, value in dirty = value }
     }
 
@@ -82,12 +102,37 @@ struct CustomAPIForm: View {
         }
     }
 
+    private func importCurrent() {
+        importing = true
+        importError = nil
+        Task { @MainActor in
+            defer { importing = false }
+            do {
+                let result = try await Task.detached { try CCSwitchImport.current() }.value
+                draft = result.api
+                key = KeychainDraft()
+                key.value = result.key
+                importedURL = result.api.baseURL
+            } catch CCSwitchImport.Failure.noProvider {
+                importError = "Select a Codex provider in CC Switch first."
+            } catch CCSwitchImport.Failure.noKey {
+                importError = "The selected provider has no API key."
+            } catch CCSwitchImport.Failure.invalid {
+                importError = "Check the URL, model and API type in CC Switch."
+            } catch {
+                importError = "Could not read the local CC Switch database."
+            }
+        }
+    }
+
     private func save() {
-        guard let api = draft.normalized else { return }
+        guard let api = draft.normalized, importedURL == nil || api.baseURL == importedURL else { return }
+        importError = nil
         if key.canSave {
             guard key.save(using: { KeychainStore.save($0, account: api.account) }) else { return }
             AppState.keyPresence.clear()
         } else if !saved { return }
+        importedURL = nil
         draft = api
         state.customAPI = api
         state.model = api.model

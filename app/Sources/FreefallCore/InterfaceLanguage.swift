@@ -26,6 +26,13 @@ public enum InterfaceLanguage: String, CaseIterable, Sendable {
     }
 
     private static let chineseStrings: [String: String] = [
+        "Import from CC Switch": "从 CC Switch 导入",
+        "Current Codex provider": "当前选中的 Codex 服务商",
+        "Imported. Check the URL before saving.": "已导入，请核对地址后保存。",
+        "Select a Codex provider in CC Switch first.": "请先在 CC Switch 中选择 Codex 服务商。",
+        "The selected provider has no API key.": "当前服务商没有可导入的 API 密钥。",
+        "Check the URL, model and API type in CC Switch.": "请检查 CC Switch 中的地址、模型和接口类型。",
+        "Could not read the local CC Switch database.": "无法读取本机的 CC Switch 数据库。",
         " Or go back and pick the Demo model.": "也可以返回并选择演示模型。",
         " Turn it on here or later in Settings > Privacy.": "可在此开启，也可稍后前往“设置 → 隐私”。",
         " Used in Drive and Dry-run.": "适用于直接控制和预演模式。",
