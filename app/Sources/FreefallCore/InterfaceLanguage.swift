@@ -27,6 +27,8 @@ public enum InterfaceLanguage: String, CaseIterable, Sendable {
 
     private static let chineseStrings: [String: String] = [
         "Restart Freefall": "重启 Freefall",
+        "The brain Freefall started is not running, so Freefall did not connect. Retry, or to use a brain you started yourself, turn off Start the brain automatically in Settings > Brain.": "Freefall 启动的本地服务已退出，请重试。若要使用自己启动的服务，请在“设置 → 本地服务”中关闭“自动启动本地服务”。",
+        "Another program is answering on the brain's port and could not prove it is the brain Freefall started. Nothing was sent to it.": "无法确认当前端口上的服务由 Freefall 启动。已停止连接，未发送屏幕画面、语音或任务。",
         "Already enabled? Restart Freefall. If access is still missing, remove the old entry in System Settings and add this copy again.": "已开启却未生效？请重启 Freefall。若仍未生效，请在系统设置中移除旧条目，再添加当前应用。",
         "Show in Finder": "在访达中显示",
         "Import from CC Switch": "从 CC Switch 导入",

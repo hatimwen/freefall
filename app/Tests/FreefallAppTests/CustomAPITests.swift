@@ -58,4 +58,36 @@ import Testing
         #expect(restored.model == api.model)
         #expect(restored.notesRecipient == api.baseURL)
     }
+
+    @MainActor @Test func customAPIOnlyConnectsToItsOwnLocalService() throws {
+        let state = onboardingState()
+        let api = CustomAPI(baseURL: "https://example.org/v1", model: "vision")
+        state.customAPI = api
+        state.provider = CustomAPI.name
+        state.keyIsSaved = { $0 == api.account }
+        state.consent = Disclosure.Consent(accepted: Set(state.shownRecipients))
+        state.brainURL = "ws://127.0.0.1:8765/v1/session"
+        let why = tr("Custom API needs Freefall to start its own brain. Enable automatic start and choose an unused local port.")
+        var starts = 0
+        state.ensureBrain = { _, done in
+            starts += 1
+            done(.alreadyRunning)
+        }
+        state.autoStartBrain = false
+        state.connect()
+        #expect(starts == 0 && state.session == nil)
+        #expect(state.status == .unreachable(why))
+        state.autoStartBrain = true
+        state.connect()
+        #expect(starts == 1 && state.session == nil)
+        #expect(state.status == .unreachable(why))
+        // The launcher reports success, but the local process is already gone.
+        state.ensureBrain = { _, done in
+            starts += 1
+            done(.started)
+        }
+        state.connect()
+        #expect(starts == 2 && state.session == nil)
+        #expect(state.brainNote == why)
+    }
 }

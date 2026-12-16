@@ -652,9 +652,21 @@ final class AppState: ObservableObject {
             case .started:
                 self.brainNote = nil
                 self.openSession(at: url)
+            case .alreadyRunning where self.provider == CustomAPI.name:
+                // A custom endpoint requires our own child and its scoped configuration.
+                self.customBrainUnavailable()
+            case .alreadyRunning where !self.brain.running:
+                // Something this app did not start holds the brain's port: it
+                // could be another user's process or a sandboxed app, so it
+                // gets no session. A brain the user runs
+                // on purpose works with "Start the brain automatically" off.
+                let why = BrainLaunch.foreignListenerNote(url: url.absoluteString)
+                self.brainNote = why
+                self.status = .unreachable(why)
+                self.failPending(why)
+                self.endLiveWithoutSession()
             case .alreadyRunning:
-                if self.provider == CustomAPI.name { self.customBrainUnavailable(); return }
-                self.brainNote = self.brain.running ? nil : self.externalBrainNote
+                self.brainNote = nil
                 self.openSession(at: url)
             case .failed(let why):
                 self.brainNote = why
@@ -745,9 +757,31 @@ final class AppState: ObservableObject {
 
     func openSession(at url: URL) {
         session?.close()
+        session = nil
         var cfg = SessionConfig()
-        cfg.brainURL = url
-        cfg.ownerToken = brain.ownerToken(for: url)  // only the brain this app started
+        if let own = brain.ownerConnection(for: url) {
+            // Only the brain this app started, at the address it bound.
+            cfg.brainURL = own.url
+            cfg.ownerToken = own.token
+        } else if provider == CustomAPI.name {
+            // The process may have exited between ensure() and opening the session.
+            customBrainUnavailable()
+            if reconnectAttempt > 0, let why = brainNote { recover(after: why) }
+            return
+        } else if autoStartBrain, BrainLaunch.localEndpoint(url.absoluteString) != nil {
+            // Auto-start on and a local address, but no brain of ours to prove
+            // itself (it exited, or never started): never fall back to a
+            // session without the proof.
+            let why = BrainLaunch.ownBrainMissingNote
+            brainNote = why
+            status = .unreachable(why)
+            failPending(why)
+            endLiveWithoutSession()
+            if reconnectAttempt > 0 { recover(after: why) }
+            return
+        } else {
+            cfg.brainURL = url
+        }
         cfg.mode = effectiveMode
         cfg.driveConsent = driveConsent
         cfg.captureMode = captureMode
@@ -804,13 +838,15 @@ final class AppState: ObservableObject {
                 self.endLive(notify: false)
             }
         }
-        s.events.disconnected = { [weak self, weak s] why in
+        s.events.disconnected = { [weak self, weak s] reason in
             // A session we closed on purpose (reconnect, demo) reports late; ignore it.
             guard let self, let s, self.session === s else { return }
             // Only a connection that was up, or a retry, recovers by itself:
             // a session refused before it opened (Drive without Input
             // Monitoring) would only fail again.
             let lost = self.status == .connected || self.reconnectAttempt > 0
+            let why = reason == ClientSession.unverifiedBrain ? tr(reason) : reason
+            if reason == ClientSession.unverifiedBrain { self.brainNote = why }
             self.status = .unreachable(why)
             self.failPending(why)
             if self.live { self.endLive(notify: false) }
