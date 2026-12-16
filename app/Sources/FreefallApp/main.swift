@@ -249,11 +249,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         p.setFrameOrigin(CommandBox.floatingOrigin(size: p.frame.size, visibleFrame: screen.visibleFrame))
         stopPanelWatch()
         let center = NotificationCenter.default
+        let fallbackFrame = screen.visibleFrame
         panelWatch = [
             center.addObserver(forName: NSWindow.didResizeNotification, object: p, queue: .main) { [weak p] _ in
                 MainActor.assumeIsolated {
                     guard let p else { return }
-                    let inside = CommandBox.clamped(p.frame, to: (p.screen ?? screen).visibleFrame)
+                    let inside = CommandBox.clamped(p.frame, to: p.screen?.visibleFrame ?? fallbackFrame)
                     if inside != p.frame { p.setFrame(inside, display: true) }
                 }
             },
@@ -539,8 +540,12 @@ let argv = CommandLine.arguments
 let app = NSApplication.shared
 if argv.contains("--permission-status") {
     // Run as the app itself, with no screen capture or permission prompts.
-    let permissions = PermissionsModel()
-    print("accessibility=\(permissions.accessibility) screen=\(permissions.screen) microphone=\(AVCaptureDevice.authorizationStatus(for: .audio) == .authorized)")
+    if argv.contains("--fresh") {
+        guard let snapshot = PermissionSnapshot.fresh() else { exit(1) }
+        print(snapshot.output)
+    } else {
+        print(PermissionSnapshot.current().output)
+    }
 } else if let i = argv.firstIndex(of: "--render-onboarding"), i + 1 < argv.count {
     exit(MainActor.assumeIsolated { OnboardingRender.run(to: argv[i + 1]) } ? 0 : 1)
 } else if let i = argv.firstIndex(of: "--shot"), i + 1 < argv.count {

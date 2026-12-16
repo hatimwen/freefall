@@ -161,7 +161,7 @@ struct OnboardingView: View {
         switch flow.step {
         case .agent, .voice: return 0
         case .share: return 160
-        case .permissions: return 132
+        case .permissions: return 128
         case .practice: return Self.practiceHeight
         }
     }

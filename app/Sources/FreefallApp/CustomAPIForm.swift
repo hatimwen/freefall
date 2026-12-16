@@ -51,7 +51,7 @@ struct CustomAPIForm: View {
                 GridRow {
                     Text(tr("Model"))
                     if isStatic {
-                        field(tr("Vision model ID"), text: $draft.model)
+                        OBFieldLook(text: draft.model, mono: true, menu: true)
                     } else {
                         ModelComboBox(text: $draft.model, choices: CustomAPI.modelChoices(
                             imported: providerModel, saved: state.customAPI.model))

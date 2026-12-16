@@ -27,6 +27,9 @@ public enum InterfaceLanguage: String, CaseIterable, Sendable {
 
     private static let chineseStrings: [String: String] = [
         "Restart Freefall": "重启 Freefall",
+        "Checking this copy of Freefall…": "正在复查当前这份 Freefall 的权限…",
+        "Could not check a new process. The indicators show current access. Restart Freefall and check again.": "未能启动新进程复查。上方显示本次运行可用的权限，请重启 Freefall 后再检查。",
+        "The new check agrees with the indicators. If a switch is on, verify the app path below and add this copy again.": "复查结果与上方一致。若系统开关已经打开，请核对下方的应用路径，重新添加这份 Freefall。",
         "The brain Freefall started is not running, so Freefall did not connect. Retry, or to use a brain you started yourself, turn off Start the brain automatically in Settings > Brain.": "Freefall 启动的本地服务已退出，请重试。若要使用自己启动的服务，请在“设置 → 本地服务”中关闭“自动启动本地服务”。",
         "Another program is answering on the brain's port and could not prove it is the brain Freefall started. Nothing was sent to it.": "无法确认当前端口上的服务由 Freefall 启动。已停止连接，未发送屏幕画面、语音或任务。",
         "Already enabled? Restart Freefall. If access is still missing, remove the old entry in System Settings and add this copy again.": "已开启却未生效？请重启 Freefall。若仍未生效，请在系统设置中移除旧条目，再添加当前应用。",
