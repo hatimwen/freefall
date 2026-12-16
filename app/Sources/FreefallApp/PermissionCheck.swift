@@ -55,6 +55,15 @@ struct PermissionSnapshot: Equatable, Sendable {
         return parse(data)
     }
 
+    /// Only suggest adding an app for the two panes that accept app files.
+    var followUp: String {
+        if !accessibility || !screen {
+            return tr("Still unavailable? Use + in Accessibility or Screen Recording, press ⇧⌘G and paste the copied path. Remove any old entry first.")
+        }
+        return microphone ? tr("All allowed")
+            : tr("Allow microphone access in Freefall or System Settings. You can also continue with text.")
+    }
+
     func changes(from now: Self) -> [String] {
         var changed: [String] = []
         if accessibility != now.accessibility { changed.append(tr("Accessibility")) }

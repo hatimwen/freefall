@@ -31,4 +31,18 @@ import Testing
         let revoked = PermissionSnapshot(accessibility: true, screen: true, microphone: false)
         #expect(revoked.changes(from: fresh) == [tr("Microphone")])
     }
+
+    @Test func guidanceDistinguishesMicrophoneFromPanesThatAcceptAppPaths() {
+        let all = PermissionSnapshot(accessibility: true, screen: true, microphone: true)
+        #expect(all.followUp == tr("All allowed"))
+        let mic = PermissionSnapshot(accessibility: true, screen: true, microphone: false)
+        #expect(mic.followUp != all.followUp)
+        #expect(!mic.followUp.contains("⇧⌘G"))
+        for (ax, screen) in [(true, false), (false, true), (false, false)] {
+            let missing = PermissionSnapshot(accessibility: ax, screen: screen, microphone: false)
+            #expect(missing.followUp.contains("⇧⌘G"))
+        }
+        #expect(InterfaceLanguage.chinese.translate("Copy path") == "复制路径")
+        #expect(InterfaceLanguage.english.translate("Copy path") == "Copy path")
+    }
 }
